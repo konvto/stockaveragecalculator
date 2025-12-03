@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- SEO Meta Tags -->
+    <title>Stock Average Calculator | Average Down & Cost Basis Tool</title>
+    <meta name="description" content="Free Stock Average Calculator. Easily calculate your weighted average share price, total investment, and break-even point when averaging down on stocks.">
+    <meta name="keywords" content="stock average calculator, average down calculator, stock market, cost basis, share price average, stock calculator india, average price formula">
+    <meta name="author" content="StockAvg">
+    
+    <!-- Schema.org Markup for SEO -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "Stock Average Calculator",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Web",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "description": "A free tool to calculate the average price of stocks when buying multiple lots at different prices."
+    }
+    </script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+            background-image: 
+                radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%), 
+                radial-gradient(at 50% 0%, hsla(225,39%,30%,1) 0, transparent 50%), 
+                radial-gradient(at 100% 0%, hsla(339,49%,30%,1) 0, transparent 50%);
+            background-size: 100% 600px;
+            background-repeat: no-repeat;
+        }
+        
+        /* Custom number input styling to remove arrows */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+        
+        .entry-row {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .entry-row.deleting {
+            opacity: 0;
+            transform: scale(0.95) translateY(10px);
+        }
+        
+        /* Glassmorphism utilities */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+        
+        /* Smooth scrolling */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <nav class="sticky top-0 z-30 transition-all duration-300">
+        <div class="glass-panel border-b border-slate-200/50 shadow-sm">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between h-20 items-center">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-indigo-600 p-2 rounded-xl text-white shadow-lg shadow-indigo-600/20">
+                            <i class="ph-bold ph-trend-up text-xl"></i>
+                        </div>
+                        <h1 class="text-xl font-bold tracking-tight text-slate-900">konvto.com</h1>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-1 py-12 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-6xl mx-auto space-y-12">
+            
+            <!-- Tool Section -->
+            <section aria-label="Calculator Tool">
+                <div class="text-center sm:text-left mb-8 flex flex-col sm:flex-row justify-between items-end gap-4 text-white">
+                    <div>
+                        <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Average Down Calculator</h2>
+                        <p class="mt-2 text-indigo-100 text-lg opacity-90 font-medium">Optimize your portfolio entry points with precision.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                    
+                    <!-- Calculator Section (Left) -->
+                    <div class="lg:col-span-7 xl:col-span-8 space-y-4">
+                        <div class="bg-white rounded-3xl shadow-xl shadow-slate-200/50 overflow-hidden ring-1 ring-black/5">
+                            
+                            <!-- Header for Inputs -->
+                            <div class="grid grid-cols-12 gap-4 px-6 py-4 bg-slate-50/50 border-b border-slate-100 text-xs font-bold text-slate-400 uppercase tracking-widest">
+                                <div class="col-span-5">Share Price</div>
+                                <div class="col-span-5">Quantity</div>
+                                <div class="col-span-2 text-center">Action</div>
+                            </div>
+
+                            <!-- Rows Container -->
+                            <div id="rows-container" class="p-6 space-y-4 min-h-[300px]">
+                                <!-- Rows will be injected here by JS -->
+                            </div>
+
+                            <!-- Add Button -->
+                            <div class="px-6 py-5 bg-slate-50/80 border-t border-slate-100 backdrop-blur-sm flex justify-between items-center">
+                                <button onclick="clearAll()" class="group flex items-center gap-2 text-sm text-slate-500 hover:text-rose-600 font-semibold transition-colors px-3 py-2 rounded-lg hover:bg-rose-50">
+                                    <i class="ph-bold ph-arrow-counter-clockwise group-hover:-rotate-180 transition-transform duration-500"></i>
+                                    Reset
+                                </button>
+                                <button onclick="addNewRow()" class="flex items-center gap-2 px-6 py-3 bg-slate-900 hover:bg-indigo-600 text-white text-sm font-bold rounded-xl transition-all shadow-lg shadow-slate-900/20 hover:shadow-indigo-600/30 transform hover:-translate-y-0.5 active:translate-y-0">
+                                    <i class="ph-bold ph-plus"></i>
+                                    Add Entry
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Results Section (Right) -->
+                    <div class="lg:col-span-5 xl:col-span-4 sticky top-28">
+                        <div class="bg-slate-900 rounded-3xl shadow-2xl shadow-slate-900/20 p-8 text-white relative overflow-hidden group">
+                            <!-- Decorational background elements -->
+                            <div class="absolute top-0 right-0 w-64 h-64 bg-indigo-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 -translate-y-1/2 translate-x-1/2 group-hover:opacity-30 transition-opacity duration-700"></div>
+                            <div class="absolute bottom-0 left-0 w-64 h-64 bg-emerald-500 rounded-full mix-blend-multiply filter blur-3xl opacity-10 translate-y-1/2 -translate-x-1/2 group-hover:opacity-20 transition-opacity duration-700"></div>
+                            
+                            <div class="relative z-10">
+                                <h3 class="text-sm font-bold text-slate-400 uppercase tracking-widest mb-8 flex items-center gap-2">
+                                    <i class="ph-fill ph-chart-pie-slice text-indigo-400"></i>
+                                    Analysis Result
+                                </h3>
+
+                                <div class="space-y-8">
+                                    <!-- Average Price -->
+                                    <div class="text-center sm:text-left">
+                                        <p class="text-sm font-medium text-indigo-300 mb-2">Average Price Per Share</p>
+                                        <div class="flex items-baseline gap-1 justify-center sm:justify-start">
+                                            <span class="text-lg text-indigo-300 font-medium currency-symbol align-top mt-2">₹</span>
+                                            <span class="text-5xl sm:text-6xl font-extrabold tracking-tight text-white" id="result-avg">0.00</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="grid grid-cols-2 gap-4 pt-8 border-t border-white/10">
+                                        <!-- Total Shares -->
+                                        <div class="p-4 rounded-2xl bg-white/5 backdrop-blur-sm border border-white/5 hover:bg-white/10 transition-colors">
+                                            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Total Shares</p>
+                                            <p class="text-xl font-bold text-white font-mono" id="result-shares">0</p>
+                                        </div>
+
+                                        <!-- Total Cost -->
+                                        <div class="p-4 rounded-2xl bg-white/5 backdrop-blur-sm border border-white/5 hover:bg-white/10 transition-colors">
+                                            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Total Invested</p>
+                                            <p class="text-xl font-bold text-emerald-400 font-mono flex items-baseline gap-1">
+                                                <span class="text-sm opacity-70 currency-symbol">₹</span>
+                                                <span id="result-cost">0.00</span>
+                                            </p>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Currency Toggle -->
+                                    <div class="pt-6 mt-2 flex items-center justify-between border-t border-white/10">
+                                        <label class="text-sm text-slate-400 font-medium">Currency</label>
+                                        <div class="relative">
+                                            <select id="currency-select" class="appearance-none bg-slate-800 border border-slate-700 text-white text-sm font-medium rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 block w-full pl-3 pr-8 py-2 cursor-pointer hover:bg-slate-700 transition-colors">
+                                                <option value="₹">INR (₹)</option>
+                                                <option value="$">USD ($)</option>
+                                                <option value="€">EUR (€)</option>
+                                                <option value="£">GBP (£)</option>
+                                            </select>
+                                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-slate-400">
+                                                <i class="ph-bold ph-caret-down"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SEO Content Article -->
+            <article class="bg-white rounded-3xl shadow-xl shadow-slate-200/50 p-8 sm:p-12 prose prose-slate max-w-none prose-headings:font-bold prose-h2:text-3xl prose-a:text-indigo-600">
+                <header class="mb-10 border-b border-slate-100 pb-10">
+                    <span class="text-indigo-600 font-bold tracking-wider uppercase text-sm bg-indigo-50 px-3 py-1 rounded-full">Guide</span>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 not-prose mt-4 mb-4">Mastering Stock Averages</h2>
+                    <p class="text-xl text-slate-600 not-prose leading-relaxed">Understanding how to calculate your average stock price is essential for managing a healthy portfolio, especially when employing strategies like "Averaging Down."</p>
+                </header>
+                
+                <h3>What is Stock Averaging?</h3>
+                <p>
+                    Stock averaging, often referred to as calculating the "weighted average price," is the process of determining the mean cost of all the shares you own of a specific company. 
+                    Unlike a simple average, a weighted average takes into account the <strong>volume (quantity)</strong> of shares bought at each price point.
+                </p>
+
+                <div class="my-8 p-6 bg-indigo-50 rounded-2xl border border-indigo-100">
+                    <h4 class="text-indigo-900 mt-0">What is "Averaging Down"?</h4>
+                    <p class="mb-4">
+                        <strong>Averaging down</strong> is an investment strategy where an investor buys more shares of a stock they already own after the price has dropped. 
+                        The result is a decrease in the average price per share.
+                    </p>
+                    <ul class="mb-0 marker:text-indigo-500">
+                        <li><strong>Goal:</strong> To lower the break-even point.</li>
+                        <li><strong>Benefit:</strong> If the stock price recovers, you become profitable sooner than if you had held only your original position.</li>
+                        <li><strong>Risk:</strong> If the stock continues to fall, you increase your total exposure and potential loss.</li>
+                    </ul>
+                </div>
+
+                <h3>The Average Stock Price Formula</h3>
+                <p>
+                    You can calculate the average price manually using this formula:
+                </p>
+                <div class="bg-slate-900 text-slate-200 p-6 rounded-2xl font-mono text-sm sm:text-base my-6 shadow-lg">
+                    Average Price = (Total Cost of All Batches) / (Total Number of Shares)
+                </div>
+                <p><strong>Example:</strong></p>
+                <ol>
+                    <li>You buy <strong>10 shares</strong> at <strong>₹100</strong> (Cost: ₹1,000)</li>
+                    <li>The price drops, and you buy <strong>10 more shares</strong> at <strong>₹50</strong> (Cost: ₹500)</li>
+                    <li><strong>Total Cost:</strong> ₹1,500</li>
+                    <li><strong>Total Shares:</strong> 20</li>
+                    <li><strong>New Average:</strong> ₹1,500 / 20 = <strong>₹75</strong></li>
+                </ol>
+                
+                <h3>Why Use This Calculator?</h3>
+                <p>
+                    While the math seems simple for two transactions, it becomes complex when you have made 5, 10, or 20 distinct purchases (SIPs) over years. 
+                    This <strong>Stock Average Calculator</strong> eliminates manual errors and instantly helps you visualize how many new shares you need to buy to reach your target average price.
+                </p>
+            </article>
+
+        </div>
+    </main>
+    
+    <footer class="mt-auto py-8 text-center text-slate-400 text-sm">
+        <p>&copy; 2025 StockAvg.</p>
+    </footer>
+
+    <script>
+        const container = document.getElementById('rows-container');
+        const currencySelect = document.getElementById('currency-select');
+        let rowCount = 0;
+
+        // Initialize with 2 rows
+        document.addEventListener('DOMContentLoaded', () => {
+            addNewRow();
+            addNewRow();
+            updateCurrency();
+        });
+
+        function addNewRow() {
+            rowCount++;
+            const rowId = `row-${rowCount}`;
+            
+            const div = document.createElement('div');
+            div.className = 'entry-row group relative bg-white p-2 rounded-xl border border-transparent hover:border-indigo-100 hover:shadow-lg transition-all duration-300';
+            div.id = rowId;
+            
+            div.innerHTML = `
+                <div class="grid grid-cols-12 gap-4 items-center">
+                    <div class="col-span-5 relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <span class="text-slate-400 text-sm font-semibold currency-symbol">₹</span>
+                        </div>
+                        <input type="number" step="any" min="0" placeholder="Price" 
+                            class="share-price block w-full pl-8 pr-3 py-3 text-sm font-semibold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white outline-none transition-all placeholder:font-normal"
+                            oninput="calculate()">
+                    </div>
+                    
+                    <div class="col-span-5">
+                        <input type="number" step="any" min="0" placeholder="Qty" 
+                            class="share-qty block w-full px-3 py-3 text-sm font-semibold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white outline-none transition-all placeholder:font-normal"
+                            oninput="calculate()">
+                    </div>
+                    
+                    <div class="col-span-2 text-center">
+                        <button onclick="removeRow('${rowId}')" 
+                            class="p-2 text-slate-300 hover:text-rose-500 hover:bg-rose-50 rounded-lg transition-all duration-200 opacity-0 group-hover:opacity-100 focus:opacity-100"
+                            title="Remove entry">
+                            <i class="ph-bold ph-trash text-lg"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            container.appendChild(div);
+            
+            // Ensure proper currency symbol on new row
+            updateCurrency();
+        }
+
+        function removeRow(id) {
+            const row = document.getElementById(id);
+            if (container.children.length <= 1) {
+                // Shake animation for feedback if trying to delete last row
+                row.querySelector('div').classList.add('animate-pulse');
+                setTimeout(() => row.querySelector('div').classList.remove('animate-pulse'), 200);
+                
+                const inputs = row.querySelectorAll('input');
+                inputs.forEach(input => input.value = '');
+                calculate();
+                return;
+            }
+
+            row.classList.add('deleting');
+            setTimeout(() => {
+                row.remove();
+                calculate();
+            }, 350);
+        }
+
+        function clearAll() {
+            // Animate out
+            const rows = document.querySelectorAll('.entry-row');
+            rows.forEach((row, index) => {
+                setTimeout(() => {
+                    row.classList.add('deleting');
+                }, index * 50);
+            });
+            
+            setTimeout(() => {
+                container.innerHTML = '';
+                rowCount = 0;
+                addNewRow();
+                addNewRow();
+                calculate();
+            }, rows.length * 50 + 200);
+        }
+
+        function calculate() {
+            let totalCost = 0;
+            let totalShares = 0;
+            
+            const rows = document.querySelectorAll('.entry-row');
+            
+            rows.forEach(row => {
+                const priceInput = row.querySelector('.share-price');
+                const qtyInput = row.querySelector('.share-qty');
+                
+                const price = parseFloat(priceInput.value);
+                const qty = parseFloat(qtyInput.value);
+                
+                if (!isNaN(price) && !isNaN(qty)) {
+                    totalCost += (price * qty);
+                    totalShares += qty;
+                }
+            });
+
+            const average = totalShares > 0 ? (totalCost / totalShares) : 0;
+
+            // Update DOM directly for responsiveness
+            const currency = currencySelect.value;
+            
+            document.getElementById('result-shares').innerText = formatNumber(totalShares, 0);
+            document.getElementById('result-cost').innerText = formatNumber(totalCost, 2);
+            document.getElementById('result-avg').innerText = formatNumber(average, 2);
+        }
+
+        function formatNumber(num, decimals) {
+            return num.toLocaleString('en-US', {
+                minimumFractionDigits: decimals,
+                maximumFractionDigits: decimals
+            });
+        }
+
+        // Currency handling
+        currencySelect.addEventListener('change', () => {
+            updateCurrency();
+            calculate();
+        });
+
+        function updateCurrency() {
+            const symbol = currencySelect.value;
+            const symbols = document.querySelectorAll('.currency-symbol');
+            
+            symbols.forEach(span => {
+                span.innerText = symbol;
+            });
+            
+            // Re-render results to update any missing parts
+            calculate();
+        }
+    </script>
+</body>
+</html>
